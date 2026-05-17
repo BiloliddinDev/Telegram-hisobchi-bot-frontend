@@ -18,6 +18,8 @@ export interface SellerDebt {
 
 export interface KassaData {
   balance: number;
+  cashBalance?: number;
+  cardBalance?: number;
   totalIn: number;
   totalOut: number;
 }
@@ -25,6 +27,7 @@ export interface KassaData {
 export interface CashTransaction {
   _id: string;
   type: "in" | "out" | "rashot" | "oylik" | "chiqim";
+  paymentMethod?: "cash" | "card";
   amount: number;
   description: string;
   performedBy: {
@@ -46,13 +49,18 @@ export interface CashTransaction {
 
 export interface CashBalanceResponse {
   balance: number;
-  totalIn: number;
-  totalOut: number;
+  cashBalance?: number;
+  cardBalance?: number;
+  totalBalance?: number;
   adminPocket: number;
   totalRashot: number;
   totalOylik: number;
   totalChiqim: number;
   totalSpent: number;
+  totalIn: number;
+  totalInCash?: number;
+  totalInCard?: number;
+  totalOut: number;
   countIn: number;
   countOut: number;
 }
@@ -85,10 +93,13 @@ export interface ReportData {
     };
     sales: {
       totalSales: number;
+      totalReturned: number;
       totalRevenue: number;
       totalProfit: number;
       totalDebt: number;
       totalPaid: number;
+      totalPaidCash?: number;
+      totalPaidCard?: number;
       debtRatio: string;
       totalSalesQuantity: number;
       totalSellers: number;

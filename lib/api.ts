@@ -104,8 +104,8 @@ export const getTelegramData = (): TelegramWebApp | null => {
 
 export const getTelegramUserId = (): string | null => {
   const webApp = getTelegramData();
-  if (process.env.NODE_ENV === "development" && process.env.ADMIN_ID) {
-    return process.env.ADMIN_ID;
+  if (process.env.NODE_ENV === "development") {
+    return process.env.NEXT_PUBLIC_ADMIN_ID || "8522265689"; // Use env or fallback to a known ID
   }
   return webApp?.initDataUnsafe?.user?.id?.toString() || null;
 };

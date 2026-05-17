@@ -1,7 +1,7 @@
 "use client";
 
 import { useSellerCustomers } from "@/hooks/useSellerData";
-import { Phone, TrendingDown, User, Calendar } from "lucide-react";
+import { Phone, TrendingDown, User, Calendar, CheckCircle2, AlertCircle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,8 +24,8 @@ export default function CustomersList() {
 
   if (!customers?.length) {
     return (
-      <div className="bg-white border border-gray-200 rounded-sm p-4 sm:p-10 text-center text-gray-400 text-xs font-bold uppercase">
-        ✅ {`Qarzdor mijozlar yo'q`}
+      <div className="bg-white border border-gray-200 rounded-sm p-4 sm:p-10 text-center text-gray-400 text-xs font-bold uppercase flex items-center justify-center gap-2">
+        <CheckCircle2 className="text-green-500" size={16} /> {`Qarzdor mijozlar yo'q`}
       </div>
     );
   }
@@ -90,8 +90,8 @@ export default function CustomersList() {
 
                 {/* O'ng qism — qarz */}
                 <div className="text-right">
-                  <Badge className="bg-red-50 text-red-600 border-red-100 font-black text-sm px-3 py-1">
-                    🔴 {customer.totalDebt.toLocaleString()} $
+                  <Badge className="bg-red-50 text-red-600 border-red-100 font-black text-sm px-3 py-1 gap-1">
+                    <AlertCircle size={14} /> {customer.totalDebt.toLocaleString()} $
                   </Badge>
                 </div>
               </div>

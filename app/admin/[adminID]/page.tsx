@@ -36,6 +36,9 @@ import {
   TrendingUp,
   ShoppingBag,
   AlertCircle,
+  CheckCircle2,
+  Undo2,
+  FileText,
 } from "lucide-react";
 import { useSellerDetail, useSellerDetailHistory } from "@/hooks/useSellerData";
 import {
@@ -695,15 +698,16 @@ export default function AdminSellerDetailPage() {
                                 {order.totalAmount?.toLocaleString()} $
                               </p>
                               {order.debt > 0 ? (
-                                <span className="text-[10px] font-black text-red-500 block">
-                                  🔴 {order.debt?.toLocaleString()} $ qarz
+                                <span className="text-[10px] font-black text-red-500 flex items-center justify-end gap-1 uppercase">
+                                  <AlertCircle size={10} /> {order.debt?.toLocaleString()} $ qarz
                                 </span>
                               ) : (
-                                <span className="text-[10px] font-black text-green-600 block">
-                                  ✅ {`To'liq to'langan`}
+                                <span className="text-[10px] font-black text-green-600 flex items-center justify-end gap-1 uppercase">
+                                  <CheckCircle2 size={10} /> {`To'liq to'langan`}
                                 </span>
                               )}
                               <div className="flex items-center gap-1 text-gray-400 justify-end">
+                                <CalendarIcon size={10} />
                                 <span className="text-[10px]">
                                   {new Date(
                                     order.timestamp,
@@ -735,8 +739,8 @@ export default function AdminSellerDetailPage() {
                                         {item.product?.name}
                                       </p>
                                       {isItemReturned && (
-                                        <Badge variant="outline" className="text-[8px] px-1.5 py-0 h-4 font-black text-orange-500 border-orange-300 bg-orange-50">
-                                          ↩ Qaytarilgan
+                                        <Badge variant="outline" className="text-[8px] px-1.5 py-0 h-4 font-black text-orange-500 border-orange-300 bg-orange-50 gap-1 uppercase">
+                                          <Undo2 size={8} /> Qaytarilgan
                                         </Badge>
                                       )}
                                     </div>
@@ -770,8 +774,8 @@ export default function AdminSellerDetailPage() {
                             )}
 
                             <div className="flex justify-between items-center pt-2 border-t border-gray-100">
-                              <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                {order.status === "returned" ? "Qaytarilgan jami:" : "Jami:"}
+                              <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-1">
+                                {order.status === "returned" ? <><Undo2 size={10} /> Qaytarilgan jami:</> : "Jami:"}
                               </span>
                               <span className={cn("text-xl font-black", order.status === "returned" ? "text-orange-500" : "text-primary")}>
                                 {order.status === "returned"
@@ -788,7 +792,7 @@ export default function AdminSellerDetailPage() {
                               <>
                                 {order.paidAmount > 0 && order.debt > 0 && (
                                   <div className="flex justify-between items-center bg-green-50 px-3 py-2">
-                                    <span className="text-[10px] font-black text-green-600 uppercase">{`✅ To'langan:`}</span>
+                                    <span className="text-[10px] font-black text-green-600 uppercase flex items-center gap-1"><CheckCircle2 size={10} /> {`To'langan:`}</span>
                                     <span className="font-black text-green-600">
                                       {order.paidAmount?.toLocaleString()} $
                                     </span>
@@ -797,8 +801,8 @@ export default function AdminSellerDetailPage() {
 
                                 {order.debt > 0 && (
                                   <div className="flex justify-between items-center bg-red-50 px-3 py-2">
-                                    <span className="text-[10px] font-black text-red-500 uppercase">
-                                      🔴 Qarz:
+                                    <span className="text-[10px] font-black text-red-500 uppercase flex items-center gap-1">
+                                      <AlertCircle size={10} /> Qarz:
                                     </span>
                                     <span className="font-black text-red-500">
                                       {order.debt?.toLocaleString()} $
@@ -809,8 +813,8 @@ export default function AdminSellerDetailPage() {
                             )}
 
                             {order.notes && (
-                              <p className="text-[11px] text-gray-400 italic border-t pt-2">
-                                📝 {order.notes}
+                              <p className="text-[11px] text-gray-400 italic border-t pt-2 flex items-center gap-1">
+                                <FileText size={10} /> {order.notes}
                               </p>
                             )}
                           </div>

@@ -3,7 +3,7 @@
 import { useForm, useWatch } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
-import { CalendarIcon, AlertCircle } from "lucide-react";
+import { CalendarIcon, AlertCircle, Banknote, CreditCard, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +27,10 @@ interface CheckoutFormValues {
   customerPhone: string;
   notes: string;
   paidAmount: string;
+  cashAmount: string;
+  cardAmount: string;
   dueDate: Date | undefined;
+  paymentMethod: "cash" | "card" | "mixed";
 }
 
 interface Props {
@@ -66,12 +69,18 @@ export default function CheckoutModal({
       customerPhone: "+998",
       notes: "",
       paidAmount: "0",
+      cashAmount: "0",
+      cardAmount: "0",
       dueDate: undefined,
+      paymentMethod: "cash",
     },
   });
 
   const paidAmountStr = useWatch({ control, name: "paidAmount" });
+  const cashAmountStr = useWatch({ control, name: "cashAmount" });
+  const cardAmountStr = useWatch({ control, name: "cardAmount" });
   const selectedDueDate = useWatch({ control, name: "dueDate" });
+  const paymentMethod = useWatch({ control, name: "paymentMethod" });
 
   const netTotal = Number((totalAmount - discountAmount).toFixed(2));
   const paidAmountValue = parseFloat(paidAmountStr) || 0;
@@ -90,13 +99,31 @@ export default function CheckoutModal({
     }
   }, [activeTab, netTotal, setValue, clearErrors, open]);
 
+  // Mixed payment sync
+  useEffect(() => {
+    if (paymentMethod === "mixed") {
+      const cash = parseFloat(cashAmountStr) || 0;
+      const card = parseFloat(cardAmountStr) || 0;
+      setValue("paidAmount", (cash + card).toString());
+    } else if (paymentMethod === "cash") {
+      setValue("cashAmount", paidAmountStr);
+      setValue("cardAmount", "0");
+    } else if (paymentMethod === "card") {
+      setValue("cardAmount", paidAmountStr);
+      setValue("cashAmount", "0");
+    }
+  }, [paymentMethod, cashAmountStr, cardAmountStr, paidAmountStr, setValue]);
+
   const handleClose = () => {
     reset({
       customerName: "",
       customerPhone: "+998",
       notes: "",
       paidAmount: "0",
+      cashAmount: "0",
+      cardAmount: "0",
       dueDate: undefined,
+      paymentMethod: "cash",
     });
     setActiveTab("naqd");
     onClose();
@@ -131,6 +158,31 @@ export default function CheckoutModal({
       }
     }
 
+    const paidValue = Number(parseFloat(data.paidAmount).toFixed(2));
+
+    if (paidValue > netTotal) {
+      setError("paidAmount", {
+        type: "manual",
+        message: `To'lov summadan oshmasligi kerak (max: ${netTotal.toLocaleString()} $)`,
+      });
+      return;
+    }
+
+    if (data.paymentMethod === "mixed") {
+      const cash = parseFloat(data.cashAmount) || 0;
+      const card = parseFloat(data.cardAmount) || 0;
+      const total = Number((cash + card).toFixed(2));
+      const paid = Number(parseFloat(data.paidAmount).toFixed(2));
+
+      if (total !== paid) {
+        setError("paidAmount", {
+          type: "manual",
+          message: "Naqd va Karta summasi jami to'lovga teng emas!",
+        });
+        return;
+      }
+    }
+
     onSubmit({
       orderId: "", // SellerPage da to'ldiriladi
       items: [], // SellerPage da to'ldiriladi
@@ -141,13 +193,15 @@ export default function CheckoutModal({
       dueDate: data.dueDate || null,
       paymentType: activeTab,
       discountPercent: discount,
+      paymentMethod: data.paymentMethod,
+      cashPaid: data.paymentMethod === "card" ? 0 : data.paymentMethod === "cash" ? Number(data.paidAmount) : Number(data.cashAmount),
+      cardPaid: data.paymentMethod === "cash" ? 0 : data.paymentMethod === "card" ? Number(data.paidAmount) : Number(data.cardAmount),
     });
-    handleClose();
   };
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[425px] p-6">
+      <DialogContent className="sm:max-w-[425px] p-6 max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
             Savdoni yakunlash
@@ -173,7 +227,7 @@ export default function CheckoutModal({
           )}
         </div>
 
-        {/* Tabs */}
+        {/* Tabs: Naqd/Nasiya */}
         <div className="flex p-1 bg-slate-100 rounded-md mt-4">
           {(["naqd", "nasiya"] as const).map((tab) => (
             <button
@@ -187,7 +241,7 @@ export default function CheckoutModal({
                   : "text-slate-500 hover:text-slate-700",
               )}
             >
-              {tab}
+              {tab === "naqd" ? "To'liq to'lov" : "Nasiya (Qarz)"}
             </button>
           ))}
         </div>
@@ -196,6 +250,60 @@ export default function CheckoutModal({
           onSubmit={handleSubmit(onInternalSubmit)}
           className="space-y-4 mt-6"
         >
+          {/* To'lov usuli selectori */}
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-bold text-slate-500 uppercase">
+              {"To'lov Usuli"}
+            </label>
+            <div className="flex p-1 bg-slate-100 rounded-md">
+              {(["cash", "card", "mixed"] as const).map((method) => (
+                <button
+                  key={method}
+                  type="button"
+                  onClick={() => setValue("paymentMethod", method)}
+                  className={cn(
+                    "flex-1 py-1.5 text-[10px] font-bold uppercase transition-all rounded",
+                    paymentMethod === method
+                      ? "bg-white text-blue-600 shadow-sm"
+                      : "text-slate-500 hover:text-slate-700",
+                  )}
+                >
+                  {method === "cash" ? (
+                    <span className="flex items-center gap-1"><Banknote size={12} /> Naqd</span>
+                  ) : method === "card" ? (
+                    <span className="flex items-center gap-1"><CreditCard size={12} /> Karta</span>
+                  ) : (
+                    <span className="flex items-center gap-1"><RefreshCw size={12} /> Aralash</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Aralash to'lov bo'lsa qo'shimcha inputlar */}
+          {paymentMethod === "mixed" && (
+            <div className="grid grid-cols-2 gap-3 p-3 bg-blue-50/50 border border-blue-100 rounded-lg">
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-blue-600 uppercase flex items-center gap-1"><Banknote size={10} /> Naqd $</label>
+                <Input
+                  {...register("cashAmount")}
+                  type="number"
+                  step="0.01"
+                  className="h-8 text-xs font-bold"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-blue-600 uppercase">Karta $</label>
+                <Input
+                  {...register("cardAmount")}
+                  type="number"
+                  step="0.01"
+                  className="h-8 text-xs font-bold"
+                />
+              </div>
+            </div>
+          )}
+
           {/* Mijoz ismi */}
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-slate-500 uppercase">
@@ -252,19 +360,13 @@ export default function CheckoutModal({
                 <AlertCircle size={12} /> {errors.customerPhone.message}
               </p>
             )}
-            {/* Format hint */}
-            {activeTab === "nasiya" && !errors.customerPhone && (
-              <p className="text-[10px] text-slate-400">
-                Format: +998XXXXXXXXX (13 ta belgi)
-              </p>
-            )}
           </div>
 
           {/* To'langan va Qarz */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label className="text-[11px] font-bold text-slate-500 uppercase">
-                {` To'langan`}
+                {` Jami To'langan`}
               </label>
               <Input
                 {...register("paidAmount")}
@@ -273,8 +375,11 @@ export default function CheckoutModal({
                 min="0"
                 max={netTotal}
                 className="font-bold text-blue-600"
-                readOnly={activeTab === "naqd"}
+                readOnly={activeTab === "naqd" || paymentMethod === "mixed"}
               />
+              {errors.paidAmount && (
+                <p className="text-[10px] text-red-500 font-bold">{errors.paidAmount.message}</p>
+              )}
             </div>
             <div className="space-y-1.5">
               <label className="text-[11px] font-bold text-slate-500 uppercase">
@@ -356,7 +461,7 @@ export default function CheckoutModal({
                 Yuborilmoqda...
               </span>
             ) : activeTab === "naqd" ? (
-              "Naqd sotuvni tasdiqlash"
+              "Sotuvni yakunlash"
             ) : (
               "Nasiya berish"
             )}

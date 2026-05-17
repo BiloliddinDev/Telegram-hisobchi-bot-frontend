@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { differenceInDays } from "date-fns";
 import { toast } from "sonner";
 
+import { Minus, Plus, AlertCircle, CheckCircle2 } from "lucide-react";
+
 import {
   Dialog,
   DialogContent,
@@ -138,10 +140,12 @@ export default function ReturnDialog({ order, open, onOpenChange }: Props) {
           {/* 7 kunlik limit (bir martalik mijoz) */}
           {!isReturned && !order.isCustomer && (
             <Alert variant={isExpired ? "destructive" : "default"}>
-              <AlertDescription>
-                {isExpired
-                  ? `Qaytarish muddati o'tdi — sotuvdan ${daysSince} kun o'tgan (limit: 7 kun).`
-                  : `Bir martalik mijoz. Qaytarish uchun ${7 - daysSince} kun qoldi.`}
+              <AlertDescription className="flex items-center gap-2">
+                {isExpired ? (
+                  <><AlertCircle size={14} /> {`Qaytarish muddati o'tdi - sotuvdan ${daysSince} kun o'tgan (limit: 7 kun).`}</>
+                ) : (
+                  <><CheckCircle2 size={14} className="text-green-500" /> {`Bir martalik mijoz. Qaytarish uchun ${7 - daysSince} kun qoldi.`}</>
+                )}
               </AlertDescription>
             </Alert>
           )}
@@ -211,7 +215,7 @@ export default function ReturnDialog({ order, open, onOpenChange }: Props) {
                       onClick={() => changeQty(item.saleId, item.quantity - 1)}
                       disabled={item.quantity <= 1}
                     >
-                      −
+                      <Minus size={12} />
                     </Button>
                     <span className="w-8 text-center text-sm font-medium">
                       {item.quantity}
@@ -223,7 +227,7 @@ export default function ReturnDialog({ order, open, onOpenChange }: Props) {
                       onClick={() => changeQty(item.saleId, item.quantity + 1)}
                       disabled={item.quantity >= item.maxQty}
                     >
-                      +
+                      <Plus size={12} />
                     </Button>
                   </div>
                 )}
