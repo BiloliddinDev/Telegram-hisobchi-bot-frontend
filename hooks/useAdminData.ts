@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
 import { User } from "@/interface/User.type";
-import { ActiveAssignedStocksResponse } from "@/interface/seller-stock.type";
 import {
   CashBalanceResponse,
   CashTransactionsResponse,
@@ -181,13 +180,3 @@ export const useDeleteCashTransaction = () => {
   });
 };
 
-export const useSellerStocks = (sellerId: string) => {
-  return useQuery<ActiveAssignedStocksResponse>({
-    queryKey: ["seller-stocks", sellerId],
-    queryFn: async () => {
-      const { data } = await api.get(`/admin/sellers/${sellerId}/stocks`);
-      return data;
-    },
-    enabled: !!sellerId,
-  });
-};

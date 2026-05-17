@@ -31,6 +31,9 @@ export interface CreateSalePayload {
   dueDate?: Date | null;
   discountPercent?: number;
   paymentType?: "naqd" | "nasiya"; // isNasiya o'rniga
+  paymentMethod?: "cash" | "card" | "mixed";
+  cashPaid?: number;
+  cardPaid?: number;
 }
 
 // Grouped order uchun yangi interface
@@ -64,4 +67,7 @@ export interface GroupedOrder {
   rawTotal: number;
   discountPercent: number;
   dueDate?: Date;
+  paymentMethod?: "cash" | "card" | "mixed";
+  cashPaid?: number;
+  cardPaid?: number;
 }

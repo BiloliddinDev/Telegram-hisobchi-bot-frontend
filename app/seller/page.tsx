@@ -15,6 +15,7 @@ import {
   Minus,
   ShoppingBag,
   CalendarIcon,
+  X,
 } from "lucide-react";
 import { uz } from "date-fns/locale";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -366,7 +367,7 @@ export default function SellerPage() {
                                   updateQty(item.stock.product._id, -item.qty)
                                 }
                               >
-                                ✕
+                                <X size={14} />
                               </button>
                             </div>
 

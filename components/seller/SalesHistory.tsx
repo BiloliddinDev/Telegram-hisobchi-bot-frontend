@@ -18,6 +18,11 @@ import {
   TrendingUp,
   ShoppingBag,
   AlertCircle,
+  Undo2,
+  CheckCircle2,
+  Banknote,
+  CreditCard,
+  FileText,
 } from "lucide-react";
 import { HistorySkeleton } from "@/components/seller/SellerSkeleton";
 import ReturnDialog from "@/components/admin/ReturnDialog";
@@ -45,7 +50,14 @@ export default function SalesHistory({ orders, isLoading }: Props) {
   );
   const list = activeTab === "sold" ? sold : returned;
 
-  const totalAmount = sold.reduce((s, o) => s + o.totalAmount, 0);
+  const getNetAmount = (order: GroupedOrder) => {
+    const returnedAmount = order.items
+      .filter((i) => i.status === "returned")
+      .reduce((sum, i) => sum + i.totalAmount, 0);
+    return order.totalAmount - returnedAmount;
+  };
+
+  const totalAmount = sold.reduce((s, o) => s + getNetAmount(o), 0);
   const totalPaid = sold.reduce((s, o) => s + (o.paidAmount || 0), 0);
   const totalDebt = sold.reduce((s, o) => s + (o.debt || 0), 0);
 
@@ -192,23 +204,40 @@ export default function SalesHistory({ orders, isLoading }: Props) {
                         : order.totalAmount.toLocaleString()} $
                     </p>
                     {order.status === "returned" ? (
-                      <span className="text-[10px] font-black text-orange-500 block">
-                        {"↩ To'liq qaytarilgan"}
+                      <span className="text-[10px] font-black text-orange-500 flex items-center justify-end gap-1 uppercase">
+                        <Undo2 size={10} /> To&apos;liq qaytarilgan
                       </span>
                     ) : hasReturnedItems(order) ? (
-                      <span className="text-[10px] font-black text-orange-400 block">
-                        ↩ Qisman qaytarilgan
-                      </span>
-                    ) : order.debt > 0 ? (
-                      <span className="text-[10px] font-black text-red-500 block">
-                        🔴 {order.debt.toLocaleString()} $ qarz
+                      <span className="text-[10px] font-black text-orange-400 flex items-center justify-end gap-1 uppercase">
+                        <Undo2 size={10} /> Qisman qaytarilgan
                       </span>
                     ) : (
-                      <span className="text-[10px] font-black text-green-600 block">
-                        ✅ {`To'liq to'langan`}
-                      </span>
+                      <div className="flex flex-col items-end">
+                        {order.debt > 0 ? (
+                          <span className="text-[10px] font-black text-red-500 flex items-center gap-1 uppercase">
+                            <AlertCircle size={10} /> {order.debt.toLocaleString()} $ qarz
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-black text-green-600 flex items-center gap-1 uppercase">
+                            <CheckCircle2 size={10} /> {`To'liq to'langan`}
+                          </span>
+                        )}
+                        {/* Payment Method Badge */}
+                        <div className="flex items-center gap-1 mt-0.5">
+                          {order.paymentMethod === "cash" ? (
+                            <span className="text-[9px] font-bold text-slate-400 uppercase flex items-center gap-1"><Banknote size={9} /> Naqd</span>
+                          ) : order.paymentMethod === "card" ? (
+                            <span className="text-[9px] font-bold text-blue-500 uppercase flex items-center gap-1"><CreditCard size={9} /> Karta</span>
+                          ) : order.paymentMethod === "mixed" ? (
+                            <div className="flex items-center gap-1">
+                              <span className="text-[9px] font-bold text-slate-400 uppercase flex items-center gap-1"><Banknote size={9} /> {order.cashPaid}</span>
+                              <span className="text-[9px] font-bold text-blue-500 uppercase flex items-center gap-1"><CreditCard size={9} /> {order.cardPaid}</span>
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
                     )}
-                    <div className="flex items-center gap-1 text-gray-400 justify-end">
+                    <div className="flex items-center gap-1 text-gray-400 justify-end mt-1">
                       <Calendar size={10} />
                       <span className="text-[10px]">
                         {new Date(order.timestamp).toLocaleDateString()}
@@ -236,8 +265,8 @@ export default function SalesHistory({ orders, isLoading }: Props) {
                               {item.product.sku || item.product.name}
                             </p>
                             {isItemReturned && (
-                              <Badge variant="outline" className="text-[8px] px-1.5 py-0 h-4 font-black text-orange-500 border-orange-300 bg-orange-50">
-                                ↩ Qaytarilgan
+                              <Badge variant="outline" className="text-[8px] px-1.5 py-0 h-4 font-black text-orange-500 border-orange-300 bg-orange-50 gap-1 uppercase">
+                                <Undo2 size={8} /> Qaytarilgan
                               </Badge>
                             )}
                           </div>
@@ -257,8 +286,8 @@ export default function SalesHistory({ orders, isLoading }: Props) {
 
                   {activeTab === "returned" ? (
                     <div className="flex justify-between items-center pt-2 border-t border-gray-100">
-                      <span className="text-[10px] font-black text-orange-500 uppercase tracking-widest">
-                        Qaytarilgan jami:
+                      <span className="text-[10px] font-black text-orange-500 uppercase tracking-widest flex items-center gap-1">
+                        <Undo2 size={10} /> Qaytarilgan jami:
                       </span>
                       <span className="text-xl font-black text-orange-500">
                         {order.items
@@ -308,7 +337,7 @@ export default function SalesHistory({ orders, isLoading }: Props) {
 
                       {order.paidAmount > 0 && order.debt > 0 && (
                         <div className="flex justify-between items-center bg-green-50 px-3 py-2">
-                          <span className="text-[10px] font-black text-green-600 uppercase">{`✅ To'langan:`}</span>
+                          <span className="text-[10px] font-black text-green-600 uppercase flex items-center gap-1"><CheckCircle2 size={10} /> {`To'langan:`}</span>
                           <span className="font-black text-green-600">
                             {order.paidAmount.toLocaleString()} $
                           </span>
@@ -317,8 +346,8 @@ export default function SalesHistory({ orders, isLoading }: Props) {
 
                       {order.debt > 0 && (
                         <div className="flex justify-between items-center bg-red-50 px-3 py-2">
-                          <span className="text-[10px] font-black text-red-500 uppercase">
-                            🔴 Qarz:
+                          <span className="text-[10px] font-black text-red-500 uppercase flex items-center gap-1">
+                            <AlertCircle size={10} /> Qarz:
                           </span>
                           <span className="font-black text-red-500">
                             {order.debt.toLocaleString()} $
@@ -329,8 +358,8 @@ export default function SalesHistory({ orders, isLoading }: Props) {
                   )}
 
                   {order.notes && (
-                    <p className="text-[11px] text-gray-400 italic border-t pt-2">
-                      📝 {order.notes}
+                    <p className="text-[11px] text-gray-400 italic border-t pt-2 flex items-center gap-1">
+                      <FileText size={10} /> {order.notes}
                     </p>
                   )}
 

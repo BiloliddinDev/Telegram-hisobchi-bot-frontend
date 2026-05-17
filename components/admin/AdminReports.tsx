@@ -69,7 +69,12 @@ export default function AdminReports() {
 
   const { mutate: exportExcel, isPending: isExporting } = useExportExcel();
 
-  if (reportsLoading) return <ReportsSkeleton />;
+  if (reportsLoading)
+    return (
+      <TabsContent value="reports" className="mt-6">
+        <ReportsSkeleton />
+      </TabsContent>
+    );
 
   const products = reports?.summary.products;
   const sellerStocks = reports?.summary.sellerStocks;

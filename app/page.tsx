@@ -43,11 +43,19 @@ export default function Home() {
           console.log("Fetching user...");
           await fetchUser();
           console.log("User fetch completed");
-        } else {
+          } else {
           console.log(
             "Not in Telegram environment, window.location.href:",
             window.location.href,
           );
+
+          // Allow development mode to bypass Telegram check
+          if (process.env.NODE_ENV === "development") {
+            console.log("Development mode detected, attempting to fetch user with mock ID...");
+            await fetchUser();
+            return;
+          }
+
           const isTelegram =
             window.location.href.includes("t.me") ||
             window.location.href.includes("telegram.org");
@@ -98,7 +106,7 @@ export default function Home() {
   if (initError || error) {
     console.log("Rendering error state:", initError || error);
     return (
-      <div className="flex items-center justify-center min-h-screen mt-10 bg-background p-4 mt-10">
+      <div className="flex items-center justify-center min-h-screen mt-10 bg-background p-4">
         <div className="text-center max-w-md">
           <div className="mb-4">
             <svg

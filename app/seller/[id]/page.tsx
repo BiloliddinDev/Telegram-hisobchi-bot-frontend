@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCustomerDetail, useAcceptPayment } from "@/hooks/useCustomer";
 import { useState } from "react";
 import { useToast } from "@/hooks/useToast";
-import { ArrowLeft, Phone, Calendar, Package, CreditCard } from "lucide-react";
+import { ArrowLeft, Phone, Calendar, Package, CreditCard, CheckCircle2, AlertCircle, Banknote, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +33,7 @@ export default function CustomerDetailPage() {
   const [isPaymentModal, setIsPaymentModal] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentNotes, setPaymentNotes] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"cash" | "card">("cash");
 
   const { data, isLoading } = useCustomerDetail(id);
   const { mutateAsync: acceptPayment, isPending } = useAcceptPayment();
@@ -44,11 +45,12 @@ export default function CustomerDetailPage() {
       return;
     }
     try {
-      await acceptPayment({ id, amount, notes: paymentNotes });
+      await acceptPayment({ id, amount, notes: paymentNotes, paymentMethod });
       showToast("To'lov qabul qilindi!", "success");
       setIsPaymentModal(false);
       setPaymentAmount("");
       setPaymentNotes("");
+      setPaymentMethod("cash");
     } catch (error: unknown) {
       showToast(
         (error as { response?: { data?: { error?: string } } })?.response?.data
@@ -95,15 +97,15 @@ export default function CustomerDetailPage() {
 
           <div className="text-right">
             {(customer?.totalDebt ?? 0) > 0 ? (
-              <Badge variant="destructive" className="text-sm px-3 py-1">
-                {customer?.totalDebt.toLocaleString()} $ qarz
+              <Badge variant="destructive" className="text-sm px-3 py-1 flex items-center gap-1 uppercase font-black">
+                <AlertCircle size={14} /> {customer?.totalDebt.toLocaleString()} $ qarz
               </Badge>
             ) : (
               <Badge
                 variant="outline"
-                className="text-sm px-3 py-1 text-green-600 border-green-200"
+                className="text-sm px-3 py-1 text-green-600 border-green-200 flex items-center gap-1 uppercase font-black"
               >
-                {`✅ Qarz yo'q`}
+                <CheckCircle2 size={14} className="text-green-500" /> {`Qarz yo'q`}
               </Badge>
             )}
           </div>
@@ -164,15 +166,15 @@ export default function CustomerDetailPage() {
                           {order.dueDate && (
                             <div
                               className={cn(
-                                "text-xs font-medium",
+                                "text-xs font-medium flex items-center gap-1",
                                 new Date(order.dueDate) < new Date()
                                   ? "text-destructive"
                                   : "text-muted-foreground",
                               )}
                             >
-                              {`📅 Muddat: `}
+                              <Calendar size={11} /> Muddat:
                               {new Date(order.dueDate).toLocaleDateString()}
-                              {new Date(order.dueDate) < new Date() && " ⚠️"}
+                              {new Date(order.dueDate) < new Date() && <AlertCircle size={11} />}
                             </div>
                           )}
                         </div>
@@ -182,15 +184,15 @@ export default function CustomerDetailPage() {
                             {order.totalAmount.toLocaleString()} $
                           </p>
                           {order.debt > 0 ? (
-                            <Badge variant="destructive" className="text-xs">
-                              {order.debt.toLocaleString()} $ qarz
+                            <Badge variant="destructive" className="text-xs flex items-center gap-1 uppercase font-black">
+                              <AlertCircle size={10} /> {order.debt.toLocaleString()} $ qarz
                             </Badge>
                           ) : (
                             <Badge
                               variant="outline"
-                              className="text-xs text-green-600 border-green-200"
+                              className="text-xs text-green-600 border-green-200 flex items-center gap-1 uppercase font-black"
                             >
-                              {`To'liq to'langan`}
+                              <CheckCircle2 size={10} className="text-green-500" /> {`To'liq to'langan`}
                             </Badge>
                           )}
                         </div>
@@ -227,8 +229,8 @@ export default function CustomerDetailPage() {
                             </span>
                           </div>
                           <div className="flex justify-between text-sm">
-                            <span className="text-muted-foreground">
-                              {`To'langan:`}
+                            <span className="text-muted-foreground flex items-center gap-1">
+                              <CheckCircle2 size={12} className="text-green-500" /> {`To'langan:`}
                             </span>
                             <span className="font-semibold text-green-600">
                               {order.paidAmount?.toLocaleString()} $
@@ -236,8 +238,8 @@ export default function CustomerDetailPage() {
                           </div>
                           {order.debt > 0 && (
                             <div className="flex justify-between text-sm">
-                              <span className="text-muted-foreground">
-                                Qarz:
+                              <span className="text-muted-foreground flex items-center gap-1">
+                                <AlertCircle size={12} className="text-destructive" /> Qarz:
                               </span>
                               <span className="font-semibold text-destructive">
                                 {order.debt?.toLocaleString()} $
@@ -256,8 +258,8 @@ export default function CustomerDetailPage() {
           {/* To'lovlar */}
           <TabsContent value="payments" className="mt-4 space-y-2">
             {!payments?.length ? (
-              <div className="text-center py-12 text-muted-foreground text-sm">
-                {`To'lovlar topilmadi`}
+              <div className="text-center py-12 text-muted-foreground text-sm flex items-center justify-center gap-2">
+                <AlertCircle size={16} /> {`To'lovlar topilmadi`}
               </div>
             ) : (
               <div className="space-y-2">
@@ -272,10 +274,16 @@ export default function CustomerDetailPage() {
                         <span className="text-xs">
                           {new Date(payment.createdAt).toLocaleDateString()}
                         </span>
+                        {payment.paymentMethod && (
+                          <Badge variant="outline" className="text-[9px] h-4 py-0 px-1.5 font-bold uppercase flex items-center gap-1">
+                            {payment.paymentMethod === "card" ? <CreditCard size={9} className="text-blue-500" /> : <Banknote size={9} className="text-slate-400" />}
+                            {payment.paymentMethod === "card" ? "Karta" : "Naqd"}
+                          </Badge>
+                        )}
                       </div>
                       {payment.notes && (
-                        <p className="text-xs text-muted-foreground">
-                          {payment.notes}
+                        <p className="text-xs text-muted-foreground flex items-center gap-1">
+                          <FileText size={10} /> {payment.notes}
                         </p>
                       )}
                     </div>
@@ -306,6 +314,28 @@ export default function CustomerDetailPage() {
             </div>
 
             <div className="space-y-2">
+              <label className="text-sm font-medium">{"To'lov Usuli"}</label>
+              <div className="flex p-1 bg-slate-100 rounded-md">
+                {(["cash", "card"] as const).map((method) => (
+                  <button
+                    key={method}
+                    type="button"
+                    onClick={() => setPaymentMethod(method)}
+                    className={cn(
+                      "flex-1 py-1.5 text-xs font-bold uppercase transition-all rounded flex items-center justify-center gap-1",
+                      paymentMethod === method
+                        ? "bg-white text-blue-600 shadow-sm"
+                        : "text-slate-500 hover:text-slate-700",
+                    )}
+                  >
+                    {method === "cash" ? <Banknote size={12} /> : <CreditCard size={12} />}
+                    {method === "cash" ? "Naqd" : "Karta"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
               <label className="text-sm font-medium">{`To'lov summasi`}</label>
               <Input
                 type="text"
@@ -321,7 +351,7 @@ export default function CustomerDetailPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium">
+              <label className="text-sm font-medium flex items-center gap-1">
                 Izoh{" "}
                 <span className="text-muted-foreground font-normal">
                   (ixtiyoriy)

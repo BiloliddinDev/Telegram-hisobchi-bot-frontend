@@ -22,6 +22,7 @@ export interface OrderItem {
 export interface Payment {
   _id: string;
   amount: number;
+  paymentMethod?: "cash" | "card";
   notes?: string;
   createdAt: string;
 }

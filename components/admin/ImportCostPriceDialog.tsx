@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
-import {TrendingUp, Download, Info} from "lucide-react";
+import {TrendingUp, Download, Info, AlertCircle} from "lucide-react";
 import {useUpdateCostPrices, useCheckDuplicates} from "@/hooks/useProducts";
 import {useToast} from "@/hooks/useToast";
 import axios from "axios";
@@ -140,9 +140,9 @@ export function ImportCostPriceDialog() {
                         <AlertTitle className="font-bold">Excel ustunlari</AlertTitle>
                         <AlertDescription className="text-xs leading-5 mt-1">
                             <ul className="list-disc pl-4 space-y-1">
-                                <li><b>SKU</b>: Mahsulot kodi — majburiy.</li>
-                                <li><b>TanNarx</b>: Yangi tan narxi ($) — majburiy.</li>
-                                <li><b>SotuvNarxi</b>: Ixtiyoriy — to&apos;ldirilsa, sozlamadan ustun turadi.</li>
+                                <li><b>SKU</b>: Mahsulot kodi - majburiy.</li>
+                                <li><b>TanNarx</b>: Yangi tan narxi ($) - majburiy.</li>
+                                <li><b>SotuvNarxi</b>: Ixtiyoriy - to&apos;ldirilsa, sozlamadan ustun turadi.</li>
                             </ul>
                         </AlertDescription>
                     </Alert>
@@ -228,8 +228,8 @@ export function ImportCostPriceDialog() {
                     {/* Duplicate warning */}
                     {duplicates.length > 0 && (
                         <div className="rounded-md border border-orange-200 bg-orange-50 p-3 space-y-2">
-                            <p className="text-xs font-bold text-orange-700">
-                                ⚠️ {duplicates.length} ta takrorlangan SKU topildi — oxirgi qator qiymati ishlatiladi
+                            <p className="text-xs font-bold text-orange-700 flex items-center gap-1">
+                                <AlertCircle className="h-4 w-4" /> {duplicates.length} ta takrorlangan SKU topildi - oxirgi qator qiymati ishlatiladi
                             </p>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-xs">
@@ -251,15 +251,15 @@ export function ImportCostPriceDialog() {
                                                     </span>
                                                 </td>
                                                 <td className="text-right pr-3 text-slate-700">
-                                                    {d.excelCostPrice != null ? `$${d.excelCostPrice}` : "—"}
+                                                    {d.excelCostPrice != null ? `$${d.excelCostPrice}` : "-"}
                                                 </td>
                                                 <td className="text-right pr-3 text-slate-700">
                                                     {d.excelSellerPrice != null && d.excelSellerPrice > 0
                                                         ? `$${d.excelSellerPrice}`
-                                                        : "—"}
+                                                        : "-"}
                                                 </td>
                                                 <td className="text-right font-semibold text-slate-700">
-                                                    {d.warehouseQuantity != null ? `${d.warehouseQuantity} ta` : "—"}
+                                                    {d.warehouseQuantity != null ? `${d.warehouseQuantity} ta` : "-"}
                                                 </td>
                                             </tr>
                                         ))}

@@ -20,14 +20,17 @@ export const useAcceptPayment = () => {
       id,
       amount,
       notes,
+      paymentMethod,
     }: {
       id: string;
       amount: number;
       notes?: string;
+      paymentMethod?: "cash" | "card";
     }) => {
       const { data } = await api.post(`/customers/${id}/payment`, {
         amount,
         notes,
+        paymentMethod,
       });
       return data;
     },
