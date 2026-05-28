@@ -39,6 +39,9 @@ import {
   CheckCircle2,
   Undo2,
   FileText,
+  Banknote,
+  CreditCard,
+  Layers,
 } from "lucide-react";
 import { useSellerDetail, useSellerDetailHistory } from "@/hooks/useSellerData";
 import {
@@ -153,6 +156,9 @@ export default function AdminSellerDetailPage() {
       status: o.status,
       rawTotal: o.rawTotal,
       discountPercent: o.discountPercent,
+      paymentMethod: o.paymentMethod,
+      cashPaid: o.cashPaid,
+      cardPaid: o.cardPaid,
     }),
   );
 
@@ -219,6 +225,31 @@ export default function AdminSellerDetailPage() {
       },
       onError: () => toast.error("O'chirishda xatolik yuz berdi"),
     });
+  };
+
+  const getPaymentBadge = (method?: string) => {
+    switch (method) {
+      case "cash":
+        return (
+          <Badge variant="outline" className="text-[9px] h-5 font-black uppercase text-green-600 bg-green-50 border-green-200 gap-1 px-1.5">
+            <Banknote size={10} /> Naqd
+          </Badge>
+        );
+      case "card":
+        return (
+          <Badge variant="outline" className="text-[9px] h-5 font-black uppercase text-blue-600 bg-blue-50 border-blue-200 gap-1 px-1.5">
+            <CreditCard size={10} /> Karta
+          </Badge>
+        );
+      case "mixed":
+        return (
+          <Badge variant="outline" className="text-[9px] h-5 font-black uppercase text-purple-600 bg-purple-50 border-purple-200 gap-1 px-1.5">
+            <Layers size={10} /> Aralash
+          </Badge>
+        );
+      default:
+        return null;
+    }
   };
 
   if (sellerLoading || stocksLoading || sellerHistoryLoading) {
@@ -672,9 +703,12 @@ export default function AdminSellerDetailPage() {
                         <AccordionTrigger className="hover:no-underline py-4">
                           <div className="flex justify-between items-start w-full mr-4">
                             <div className="text-left space-y-1">
-                              <p className="font-black text-gray-900">
-                                {order.customerName || "Noma'lum mijoz"}
-                              </p>
+                              <div className="flex items-center gap-2">
+                                <p className="font-black text-gray-900">
+                                  {order.customerName || "Noma'lum mijoz"}
+                                </p>
+                                {getPaymentBadge(order.paymentMethod)}
+                              </div>
                               <div className="flex items-center gap-3">
                                 {order.customerPhone && (
                                   <div className="flex items-center gap-1 text-gray-400">
@@ -792,11 +826,27 @@ export default function AdminSellerDetailPage() {
                               <>
                                 {order.paidAmount > 0 && order.debt > 0 && (
                                   <div className="flex justify-between items-center bg-green-50 px-3 py-2">
-                                    <span className="text-[10px] font-black text-green-600 uppercase flex items-center gap-1"><CheckCircle2 size={10} /> {`To'langan:`}</span>
+                                    <div className="flex flex-col">
+                                      <span className="text-[10px] font-black text-green-600 uppercase flex items-center gap-1"><CheckCircle2 size={10} /> {`To'langan:`}</span>
+                                      {order.paymentMethod === "mixed" && (
+                                        <span className="text-[8px] text-green-600/70 font-bold uppercase">
+                                          (Naqd: {order.cashPaid?.toLocaleString()} $, Karta: {order.cardPaid?.toLocaleString()} $)
+                                        </span>
+                                      )}
+                                    </div>
                                     <span className="font-black text-green-600">
                                       {order.paidAmount?.toLocaleString()} $
                                     </span>
                                   </div>
+                                )}
+
+                                {order.paidAmount > 0 && order.debt === 0 && order.paymentMethod === "mixed" && (
+                                   <div className="flex justify-between items-center bg-green-50 px-3 py-1 border-t border-green-100">
+                                     <span className="text-[8px] text-green-600/70 font-bold uppercase">Tarkibi:</span>
+                                     <span className="text-[8px] text-green-600/70 font-bold uppercase">
+                                       Naqd: {order.cashPaid?.toLocaleString()} $ | Karta: {order.cardPaid?.toLocaleString()} $
+                                     </span>
+                                   </div>
                                 )}
 
                                 {order.debt > 0 && (

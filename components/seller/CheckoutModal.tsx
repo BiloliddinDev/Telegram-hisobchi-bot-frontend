@@ -194,8 +194,8 @@ export default function CheckoutModal({
       paymentType: activeTab,
       discountPercent: discount,
       paymentMethod: data.paymentMethod,
-      cashPaid: data.paymentMethod === "card" ? 0 : data.paymentMethod === "cash" ? Number(data.paidAmount) : Number(data.cashAmount),
-      cardPaid: data.paymentMethod === "cash" ? 0 : data.paymentMethod === "card" ? Number(data.paidAmount) : Number(data.cardAmount),
+      cashPaid: data.paymentMethod === "card" ? 0 : data.paymentMethod === "cash" ? Number(parseFloat(data.paidAmount).toFixed(2)) : Number(parseFloat(data.cashAmount).toFixed(2)),
+      cardPaid: data.paymentMethod === "cash" ? 0 : data.paymentMethod === "card" ? Number(parseFloat(data.paidAmount).toFixed(2)) : Number(parseFloat(data.cardAmount).toFixed(2)),
     });
   };
 

@@ -385,9 +385,10 @@ export default function SellerPage() {
                                     /[^0-9.]/g,
                                     "",
                                   );
+                                  const parsed = parseFloat(val);
                                   updatePrice(
                                     item.stock.product._id,
-                                    Number(val),
+                                    isNaN(parsed) ? 0 : parsed,
                                   );
                                 }}
                               />
@@ -567,7 +568,11 @@ export default function SellerPage() {
           </TabsContent>
 
           <TabsContent value="history" className="mt-0 outline-none space-y-4">
-            <SalesHistory orders={salesData || []} isLoading={salesLoading} />
+            <SalesHistory 
+              orders={salesData?.sales || []} 
+              stats={salesData?.stats}
+              isLoading={salesLoading} 
+            />
           </TabsContent>
 
           <TabsContent value="customers">

@@ -48,7 +48,11 @@ export function ProductTable({ products }: ProductTableProps) {
     }
   };
 
-  const startEditing = (id: string, field: keyof ProductUpdateInput, initialValue: string | number | null | undefined) => {
+  const startEditing = (
+    id: string,
+    field: keyof ProductUpdateInput,
+    initialValue: string | number | null | undefined,
+  ) => {
     setEditingCell({ id, field });
     setEditValue(String(initialValue ?? ""));
   };
@@ -57,13 +61,16 @@ export function ProductTable({ products }: ProductTableProps) {
     if (!editingCell) return;
 
     const { id, field } = editingCell;
-    const product = products.find(p => p._id === id);
+    const product = products.find((p) => p._id === id);
     if (!product) return;
 
     let newValue: string | number = editValue;
-    
-    // Type conversion based on field
-    if (field === "price" || field === "costPrice" || field === "warehouseQuantity") {
+
+    if (
+      field === "price" ||
+      field === "costPrice" ||
+      field === "warehouseQuantity"
+    ) {
       newValue = Number(editValue);
       if (isNaN(newValue)) {
         showToast("Iltimos, raqam kiriting", "error");
@@ -72,11 +79,13 @@ export function ProductTable({ products }: ProductTableProps) {
       }
     }
 
-    // Check if value actually changed
-    const currentValue = product[field as keyof Product] as string | number | undefined;
+    const currentValue = product[field as keyof Product] as
+      | string
+      | number
+      | undefined;
     if (currentValue === newValue) {
-        setEditingCell(null);
-        return;
+      setEditingCell(null);
+      return;
     }
 
     setIsUpdating(`${id}-${field}`);
@@ -84,7 +93,7 @@ export function ProductTable({ products }: ProductTableProps) {
       { id, data: { [field]: newValue } },
       {
         onSuccess: () => {
-          showToast(`${field} yangilandi`, "success");
+          showToast(`Yangilandi`, "success");
           setIsUpdating(null);
         },
         onError: (err: unknown) => {
@@ -97,7 +106,7 @@ export function ProductTable({ products }: ProductTableProps) {
           showToast(errMsg, "error");
           setIsUpdating(null);
         },
-      }
+      },
     );
     setEditingCell(null);
   };
@@ -110,13 +119,19 @@ export function ProductTable({ products }: ProductTableProps) {
     }
   };
 
-  const renderCell = (product: Product, field: keyof ProductUpdateInput, displayValue: React.ReactNode, isNumeric = false) => {
-    const isEditing = editingCell?.id === product._id && editingCell?.field === field;
+  const renderCell = (
+    product: Product,
+    field: keyof ProductUpdateInput,
+    displayValue: React.ReactNode,
+    isNumeric = false,
+  ) => {
+    const isEditing =
+      editingCell?.id === product._id && editingCell?.field === field;
     const isThisCellUpdating = isUpdating === `${product._id}-${field}`;
 
     if (isEditing) {
       return (
-        <td className={`p-1 align-middle ${isNumeric ? "text-right" : ""}`}>
+        <td className={`p-1 text-center ${isNumeric ? "text-right" : ""}`}>
           <Input
             ref={inputRef}
             type={isNumeric ? "number" : "text"}
@@ -131,9 +146,15 @@ export function ProductTable({ products }: ProductTableProps) {
     }
 
     return (
-      <td 
+      <td
         className={`p-4 align-middle group cursor-pointer relative ${isNumeric ? "text-right" : ""}`}
-        onDoubleClick={() => startEditing(product._id, field, product[field as keyof Product] as string | number | undefined)}
+        onDoubleClick={() =>
+          startEditing(
+            product._id,
+            field,
+            product[field as keyof Product] as string | number | undefined,
+          )
+        }
       >
         <div className="flex items-center justify-between gap-1">
           {displayValue}
@@ -153,28 +174,28 @@ export function ProductTable({ products }: ProductTableProps) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/50 transition-colors">
-              <th className="h-10 px-4 text-left align-middle font-medium text-muted-foreground w-12">
+              <th className="h-10 px-4 text-left align-center font-medium text-muted-foreground w-12">
                 No
               </th>
-              <th className="h-10 px-4 text-left align-middle font-medium text-muted-foreground">
+              <th className="h-10 px-4 text-left align-center font-medium text-muted-foreground">
                 SKU
               </th>
-              {/*<th className="h-10 px-4 text-left align-middle font-medium text-muted-foreground">*/}
-              {/*  Nomi*/}
-              {/*</th>*/}
-              <th className="h-10 px-4 text-left align-middle font-medium text-muted-foreground">
+              <th className="h-10 px-4 text-left align-center font-medium text-muted-foreground">
+                Nomi
+              </th>
+              <th className="h-10 px-4 text-left align-center font-medium text-muted-foreground">
                 Kategoriya
               </th>
-              <th className="h-10 px-4 text-right align-middle font-medium text-muted-foreground">
+              <th className="h-10 px-4 text-right align-center font-medium text-muted-foreground">
                 Tan narxi
               </th>
-              <th className="h-10 px-4 text-right align-middle font-medium text-muted-foreground">
+              <th className="h-10 px-4 text-right align-center font-medium text-muted-foreground">
                 Sotuv narxi
               </th>
-              <th className="h-10 px-4 text-right align-middle font-medium text-muted-foreground">
+              <th className="h-10 px-4 text-right align-center font-medium text-muted-foreground">
                 Ombor
               </th>
-              <th className="h-10 px-4 text-center align-middle font-medium text-muted-foreground">
+              <th className="h-10 px-4 text-center align-center font-medium text-muted-foreground">
                 Amallar
               </th>
             </tr>
@@ -188,16 +209,51 @@ export function ProductTable({ products }: ProductTableProps) {
                 <td className="p-4 align-middle font-mono text-xs">
                   {index + 1}
                 </td>
-                {renderCell(product, "sku", <span className="font-mono text-xs">{product.sku || "-"}</span>)}
-                {/*{renderCell(product, "name", <div className="font-medium">{product.name}</div>)}*/}
-                <td className="p-4 align-middle">{product.category.name}</td>
-                {renderCell(product, "costPrice", <span>{"$" + (product.costPrice || 0).toLocaleString()}</span>, true)}
-                {renderCell(product, "price", <span className="font-semibold text-green-600">{"$" + (product.price || 0).toLocaleString()}</span>, true)}
-                {renderCell(product, "warehouseQuantity", (
-                  <span className={product.warehouseQuantity < 10 ? "text-red-500 font-bold" : ""}>
+                {renderCell(
+                  product,
+                  "sku",
+                  <span className="font-mono text-xs">
+                    {product.sku || "-"}
+                  </span>,
+                )}
+                {renderCell(
+                  product,
+                  "name",
+                  <div className="font-medium">{product.name}</div>,
+                )}
+                <td className="p-4 align-middle text-xs">
+                  {product.category?.name || "Kategoriyasiz"}
+                </td>
+                {renderCell(
+                  product,
+                  "costPrice",
+                  <span>
+                    {"$" + (product.costPrice || 0).toLocaleString()}
+                  </span>,
+                  true,
+                )}
+                {renderCell(
+                  product,
+                  "price",
+                  <span className="font-semibold text-green-600">
+                    {"$" + (product.price || 0).toLocaleString()}
+                  </span>,
+                  true,
+                )}
+                {renderCell(
+                  product,
+                  "warehouseQuantity",
+                  <span
+                    className={
+                      product.warehouseQuantity < 10
+                        ? "text-red-500 font-bold"
+                        : ""
+                    }
+                  >
                     {product.warehouseQuantity}
-                  </span>
-                ), true)}
+                  </span>,
+                  true,
+                )}
                 <td className="p-4 align-middle text-center">
                   <div className="flex justify-center gap-1">
                     <EditProductDialog product={product} />
@@ -216,7 +272,7 @@ export function ProductTable({ products }: ProductTableProps) {
           </tbody>
         </table>
       </div>
-      <div className="text-[10px] text-muted-foreground italic text-center">
+      <div className="text-[10px] text-muted-foreground italic text-center italic">
         * Tahrirlash uchun katak ustiga ikki marta bosing
       </div>
     </div>

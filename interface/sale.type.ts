@@ -71,3 +71,15 @@ export interface GroupedOrder {
   cashPaid?: number;
   cardPaid?: number;
 }
+
+export interface SellerSalesHistoryResponse {
+  sales: GroupedOrder[];
+  stats: {
+    totalOrders: number;
+    totalAmount: number;
+    totalDebt: number;
+    totalPaid: number;
+    totalPaidCash: number;
+    totalPaidCard: number;
+  };
+}

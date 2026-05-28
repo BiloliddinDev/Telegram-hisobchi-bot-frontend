@@ -4,9 +4,8 @@ import {
   ActiveAssignedStocksWithSummaryResponse,
   SellerDetailResponse,
 } from "@/interface/seller-stock.type";
-import { CreateSalePayload } from "@/interface/sale.type";
+import { CreateSalePayload, GroupedOrder, SellerSalesHistoryResponse } from "@/interface/sale.type";
 import { User } from "@/interface/User.type";
-import { GroupedOrder } from "@/interface/sale.type";
 
 export const useSellerStocks = () => {
   return useQuery<ActiveAssignedStocksWithSummaryResponse>({
@@ -19,14 +18,14 @@ export const useSellerStocks = () => {
 };
 
 export const useSellerSalesHistory = (start?: string, end?: string) => {
-  return useQuery<GroupedOrder[]>({
+  return useQuery<SellerSalesHistoryResponse>({
     queryKey: ["seller-sales-history", start, end],
     queryFn: async () => {
       const params: Record<string, string> = {};
       if (start) params.start = start;
       if (end) params.end = end;
-      const { data } = await api.get("/seller/sales", { params });
-      return data.sales;
+      const { data } = await api.get<SellerSalesHistoryResponse>("/seller/sales", { params });
+      return data;
     },
   });
 };
