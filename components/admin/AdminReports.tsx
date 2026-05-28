@@ -12,7 +12,7 @@ import {
   ShoppingCart,
   Calendar as CalendarIcon,
   AlertCircle,
-  Banknote,
+  Banknote, CreditCard,
 } from "lucide-react";
 import {
   BarChart,
@@ -201,15 +201,22 @@ export default function AdminReports() {
               <p className="text-[10px] text-slate-600">Qarz + Naqd</p>
             </div>
             <div className="h-10 w-[1px] bg-slate-800 hidden md:block" />
-            {/* Naqd tushum */}
+            {/* Naqd va Karta tushumi */}
             <div>
-              <p className="text-[10px] font-bold uppercase text-emerald-400 mb-1">
-                Naqd Tushum
+              <p className="text-[10px] font-bold uppercase text-slate-500 mb-1">
+                Tushumlar (Naqd/Karta)
               </p>
-              <p className="text-xl font-bold text-emerald-400">
-                {totalPaid.toLocaleString()} $
-              </p>
-              <p className="text-[10px] text-slate-600">{`Qo'ldagi pul`}</p>
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                  <Banknote size={14} /> Naqd: {(sales?.totalPaidCash || 0).toLocaleString()} $
+                </p>
+                <p className="text-sm font-bold text-blue-400 flex items-center gap-2">
+                  <CreditCard size={14} /> Karta: {(sales?.totalPaidCard || 0).toLocaleString()} $
+                </p>
+                <p className="text-sm font-black text-white flex items-center gap-2 pt-1 mt-1 border-t border-slate-700">
+                  Jami: {((sales?.totalPaidCash || 0) + (sales?.totalPaidCard || 0)).toLocaleString()} $
+                </p>
+              </div>
             </div>
             <div className="h-10 w-[1px] bg-slate-800 hidden md:block" />
             {/* Sotilgan tovar */}

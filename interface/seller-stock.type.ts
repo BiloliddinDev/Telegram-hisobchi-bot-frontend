@@ -112,6 +112,9 @@ export interface SellerOrder {
   paidAmount: number;
   status: string;
   dueDate?: string;
+  paymentMethod?: "cash" | "card" | "mixed";
+  cashPaid?: number;
+  cardPaid?: number;
 }
 
 export interface Seller {
@@ -134,6 +137,8 @@ export interface SellerDetailResponse {
     netProfit: number;
     totalDebt: number;
     totalPaid: number;
+    totalPaidCash?: number;
+    totalPaidCard?: number;
     warehouseStockValue: number;
     sellerStockValue: number;
   };

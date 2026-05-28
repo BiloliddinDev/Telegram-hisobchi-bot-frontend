@@ -29,10 +29,17 @@ import ReturnDialog from "@/components/admin/ReturnDialog";
 
 interface Props {
   orders: GroupedOrder[];
+  stats?: {
+    totalPaidCash: number;
+    totalPaidCard: number;
+    totalAmount: number;
+    totalPaid: number;
+    totalDebt: number;
+  };
   isLoading: boolean;
 }
 
-export default function SalesHistory({ orders, isLoading }: Props) {
+export default function SalesHistory({ orders, stats, isLoading }: Props) {
   const [returnOrder, setReturnOrder] = useState<GroupedOrder | null>(null);
   const [activeTab, setActiveTab] = useState<"sold" | "returned">("sold");
 
@@ -57,9 +64,11 @@ export default function SalesHistory({ orders, isLoading }: Props) {
     return order.totalAmount - returnedAmount;
   };
 
-  const totalAmount = sold.reduce((s, o) => s + getNetAmount(o), 0);
-  const totalPaid = sold.reduce((s, o) => s + (o.paidAmount || 0), 0);
-  const totalDebt = sold.reduce((s, o) => s + (o.debt || 0), 0);
+  const totalAmount = stats ? stats.totalAmount : sold.reduce((s, o) => s + getNetAmount(o), 0);
+  const totalPaid = stats ? stats.totalPaid : sold.reduce((s, o) => s + (o.paidAmount || 0), 0);
+  const totalDebt = stats ? stats.totalDebt : sold.reduce((s, o) => s + (o.debt || 0), 0);
+  const totalPaidCash = stats?.totalPaidCash || 0;
+  const totalPaidCard = stats?.totalPaidCard || 0;
 
   return (
     <div className="space-y-4">
@@ -90,7 +99,11 @@ export default function SalesHistory({ orders, isLoading }: Props) {
             <h2 className="text-2xl font-black text-green-600 mt-1">
               {totalPaid.toLocaleString()} $
             </h2>
-            <p className="text-[10px] text-gray-400 mt-1">{`Qo'ldagi pul`}</p>
+            {stats && (
+              <p className="text-[10px] text-green-600/70 font-bold uppercase mt-1">
+                Naqd: {totalPaidCash.toLocaleString()} $ | Karta: {totalPaidCard.toLocaleString()} $
+              </p>
+            )}
           </div>
           <div className="h-12 w-12 bg-green-50 rounded-full flex items-center justify-center">
             <ShoppingBag className="text-green-500 w-6 h-6" />
@@ -337,9 +350,25 @@ export default function SalesHistory({ orders, isLoading }: Props) {
 
                       {order.paidAmount > 0 && order.debt > 0 && (
                         <div className="flex justify-between items-center bg-green-50 px-3 py-2">
-                          <span className="text-[10px] font-black text-green-600 uppercase flex items-center gap-1"><CheckCircle2 size={10} /> {`To'langan:`}</span>
+                          <div className="flex flex-col">
+                            <span className="text-[10px] font-black text-green-600 uppercase flex items-center gap-1"><CheckCircle2 size={10} /> {`To'langan:`}</span>
+                            {order.paymentMethod === "mixed" && (
+                              <span className="text-[8px] text-green-600/70 font-bold uppercase">
+                                (Naqd: {order.cashPaid?.toLocaleString()} $, Karta: {order.cardPaid?.toLocaleString()} $)
+                              </span>
+                            )}
+                          </div>
                           <span className="font-black text-green-600">
                             {order.paidAmount.toLocaleString()} $
+                          </span>
+                        </div>
+                      )}
+
+                      {order.paidAmount > 0 && order.debt === 0 && order.paymentMethod === "mixed" && (
+                        <div className="flex justify-between items-center bg-green-50 px-3 py-1 border-t border-green-100">
+                          <span className="text-[8px] text-green-600/70 font-bold uppercase">Tarkibi:</span>
+                          <span className="text-[8px] text-green-600/70 font-bold uppercase">
+                            Naqd: {order.cashPaid?.toLocaleString()} $ | Karta: {order.cardPaid?.toLocaleString()} $
                           </span>
                         </div>
                       )}

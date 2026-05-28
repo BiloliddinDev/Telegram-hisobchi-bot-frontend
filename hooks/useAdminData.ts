@@ -131,10 +131,25 @@ export const useCashTransactions = (
   });
 };
 
+export const useCashIn = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { amount: number; description?: string; paymentMethod: "cash" | "card" }) => {
+      const { data } = await api.post("/admin/cash/in", body);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cash-balance"] });
+      queryClient.invalidateQueries({ queryKey: ["cash-transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-reports"] });
+    },
+  });
+};
+
 export const useCashWithdraw = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { amount: number; description: string }) => {
+    mutationFn: async (body: { amount: number; description: string; paymentMethod: "cash" | "card" }) => {
       const { data } = await api.post("/admin/cash/withdraw", body);
       return data;
     },
@@ -154,22 +169,9 @@ export const useCashSpend = () => {
       type: "rashot" | "oylik" | "chiqim";
       description?: string;
       sellerId?: string;
+      paymentMethod: "cash" | "card";
     }) => {
       const { data } = await api.post("/admin/cash/spend", body);
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cash-balance"] });
-      queryClient.invalidateQueries({ queryKey: ["cash-transactions"] });
-    },
-  });
-};
-
-export const useDeleteCashTransaction = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const { data } = await api.delete(`/admin/cash/transactions/${id}`);
       return data;
     },
     onSuccess: () => {
@@ -179,4 +181,7 @@ export const useDeleteCashTransaction = () => {
     },
   });
 };
+
+
+
 
