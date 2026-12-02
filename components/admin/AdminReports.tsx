@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useExportExcel } from "@/hooks/useAdminData";
 import { useReports } from "@/hooks/useAnalytics";
 import { useToast } from "@/hooks/useToast";
+import api, { API_URL, getTelegramData } from "@/lib/api";
 import {
   Download,
   Package,
@@ -67,7 +68,9 @@ export default function AdminReports() {
     formatDateAPI(endDate),
   ) as { data: ReportData | undefined; isLoading: boolean };
 
-  const { mutate: exportExcel, isPending: isExporting } = useExportExcel();
+  const { mutate: exportExcel, isPending: isBlobExporting } = useExportExcel();
+  const [isPreparingLink, setIsPreparingLink] = useState(false);
+  const isExporting = isBlobExporting || isPreparingLink;
 
   if (reportsLoading)
     return (
@@ -100,7 +103,44 @@ export default function AdminReports() {
     { name: "Jami Qarz", value: debts?.grandTotalDebt || 0 },
   ];
 
+  // Telegram Mini App ichida blob + <a download> ishlamaydi (WebView e'tiborsiz qoldiradi).
+  // U yerda backenddan qisqa muddatli havola olib, Telegram'ning o'z yuklash oynasidan foydalanamiz.
+  const handleTelegramExport = async (webApp: NonNullable<ReturnType<typeof getTelegramData>>) => {
+    setIsPreparingLink(true);
+    try {
+      const { data } = await api.post<{ token: string; fileName: string }>(
+        "/export/database/link",
+      );
+      const url = new URL(
+        `${API_URL}/export/database/file?token=${encodeURIComponent(data.token)}`,
+        window.location.origin,
+      ).toString();
+
+      if (webApp.downloadFile && webApp.isVersionAtLeast?.("8.0")) {
+        webApp.downloadFile({ url, file_name: data.fileName }, (accepted) => {
+          if (accepted) showToast("Hisobot yuklab olinmoqda", "success");
+        });
+      } else if (webApp.openLink) {
+        // Eski Telegram versiyalari: fayl tashqi brauzerda yuklanadi
+        webApp.openLink(url);
+      } else {
+        window.location.href = url;
+      }
+    } catch (error) {
+      console.error("Export link error:", error);
+      showToast("Faylni yuklashda xatolik yuz berdi", "error");
+    } finally {
+      setIsPreparingLink(false);
+    }
+  };
+
   const handleExportExcel = () => {
+    const webApp = getTelegramData();
+    if (webApp?.initData) {
+      void handleTelegramExport(webApp);
+      return;
+    }
+
     exportExcel(undefined, {
       onSuccess: (response) => {
         const blob = new Blob([response as BlobPart], {

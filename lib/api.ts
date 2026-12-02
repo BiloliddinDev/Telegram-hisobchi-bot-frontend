@@ -14,6 +14,14 @@ interface TelegramWebApp {
     };
   };
   initData?: string;
+  version?: string;
+  isVersionAtLeast?: (version: string) => boolean;
+  // Bot API 8.0+: native "faylni yuklab olish" oynasi
+  downloadFile?: (
+    params: { url: string; file_name: string },
+    callback?: (accepted: boolean) => void,
+  ) => void;
+  openLink?: (url: string) => void;
   MainButton: {
     text: string;
     color: string;
@@ -70,7 +78,7 @@ const getBaseURL = () => {
   }
 };
 
-const API_URL = getBaseURL();
+export const API_URL = getBaseURL();
 
 export const waitForTelegram = (): Promise<TelegramWebApp | null> => {
   return new Promise((resolve) => {
